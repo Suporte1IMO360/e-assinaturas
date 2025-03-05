@@ -22,13 +22,13 @@
                         Contratos
                     </x-nav-link>
                     <x-nav-link :href="route('billing.index')" :active="request()->routeIs('billing')">
-                        Faturamento
+                        Faturação
                     </x-nav-link>
-                    <x-nav-link :href="route('users.index')" :active="request()->routeIs('users')">
-                        Utilizadores
-                    </x-nav-link>
+{{--                    <x-nav-link :href="route('users.index')" :active="request()->routeIs('users')">--}}
+{{--                        Utilizadores--}}
+{{--                    </x-nav-link>--}}
                     <x-nav-link :href="route('settings.index')" :active="request()->routeIs('settings')">
-                        Configurações
+                        Definições
                     </x-nav-link>
                 </div>
             </div>
