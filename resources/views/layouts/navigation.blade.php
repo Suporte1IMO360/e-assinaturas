@@ -15,6 +15,21 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('templates.index')" :active="request()->routeIs('templates')">
+                        Templates
+                    </x-nav-link>
+                    <x-nav-link :href="route('contracts.index')" :active="request()->routeIs('contracts')">
+                        Contratos
+                    </x-nav-link>
+                    <x-nav-link :href="route('billing.index')" :active="request()->routeIs('billing')">
+                        Faturamento
+                    </x-nav-link>
+                    <x-nav-link :href="route('users.index')" :active="request()->routeIs('users')">
+                        Utilizadores
+                    </x-nav-link>
+                    <x-nav-link :href="route('settings.index')" :active="request()->routeIs('settings')">
+                        Configurações
+                    </x-nav-link>
                 </div>
             </div>
 
