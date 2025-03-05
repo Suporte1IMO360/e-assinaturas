@@ -32,5 +32,8 @@
                 {{ $slot }}
             </main>
         </div>
+        <footer class="text-center bg-gray-100 dark:bg-gray-900">
+            <p class="text-white">&copy; {{ date('Y') }} Esignatures</p>
+        </footer>
     </body>
 </html>
