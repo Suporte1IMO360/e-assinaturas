@@ -2,46 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Signer;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
 
 class SignerController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Exibe a página de assinatura para o signatário, identificado pelo token (código de segurança).
      */
-    public function index()
+    public function show($token)
     {
-        //
-    }
+        $signer = Signer::where('security_code', $token)->firstOrFail();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
+        // Atualizar o estado para "Viewed" e registar dados (IP, User Agent)
         $signer->update([
-            'status' => 'Viewed',
+            'status'     => 'Viewed',
             'ip_address' => request()->ip(),
             'user_agent' => request()->header('User-Agent'),
         ]);
 
+        // Registar o evento de visualização na auditoria
         AuditService::logEvent(
             $signer->contract_id,
             $signer->id,
@@ -49,40 +30,56 @@ class SignerController extends Controller
             ['info' => 'Signatário visualizou o contrato'],
             request()
         );
+
+        return view('signers.sign', compact('signer'));
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Processa a assinatura do signatário.
      */
-    public function edit(string $id)
+    public function sign(Request $request, $token)
     {
-        //
-    }
+        $signer = Signer::where('security_code', $token)->firstOrFail();
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+        $request->validate([
+            'signature' => 'required', // Pode ser texto ou dados da assinatura
+        ]);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
-
-    public function reject(Request $request)
-    {
+        // Atualizar o estado para "Signed" e registar dados
         $signer->update([
-            'status' => 'Rejected',
+            'status'     => 'Signed',
+            'signed_at'  => now(),
             'ip_address' => $request->ip(),
             'user_agent' => $request->header('User-Agent'),
         ]);
 
+        // Registar o evento de assinatura na auditoria
+        AuditService::logEvent(
+            $signer->contract_id,
+            $signer->id,
+            'Signed',
+            ['signature' => $request->signature],
+            $request
+        );
+
+        return redirect()->route('signers.thankyou')->with('success', 'Assinatura realizada com sucesso.');
+    }
+
+    /**
+     * Processa a rejeição do contrato pelo signatário.
+     */
+    public function reject(Request $request, $token)
+    {
+        $signer = Signer::where('security_code', $token)->firstOrFail();
+
+        // Atualizar o estado para "Rejected" e registar dados
+        $signer->update([
+            'status'     => 'Rejected',
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->header('User-Agent'),
+        ]);
+
+        // Registar o evento de rejeição na auditoria
         AuditService::logEvent(
             $signer->contract_id,
             $signer->id,
@@ -90,5 +87,15 @@ class SignerController extends Controller
             ['info' => 'Signatário rejeitou o contrato'],
             $request
         );
+
+        return redirect()->route('signers.thankyou')->with('error', 'Rejeitaste o contrato.');
+    }
+
+    /**
+     * Exibe a página de agradecimento após a assinatura ou rejeição.
+     */
+    public function thankyou()
+    {
+        return view('signers.thankyou');
     }
 }

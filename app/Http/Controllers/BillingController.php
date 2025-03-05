@@ -2,63 +2,44 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Billing;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class BillingController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Exibe o dashboard de faturação do utilizador.
      */
     public function index()
     {
-        //
+        $transactions = Billing::where('user_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Supondo que o saldo atual seja calculado a partir das transações
+        $saldo = Billing::where('user_id', Auth::id())->sum('amount');
+
+        return view('billing.index', compact('transactions', 'saldo'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Processa a adição de fundos.
      */
-    public function create()
+    public function addFunds(Request $request)
     {
-        //
-    }
+        $request->validate([
+            'amount' => 'required|numeric|min:1',
+        ]);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        Billing::create([
+            'user_id'          => Auth::id(),
+            'transaction_type' => 'recharge',
+            'amount'           => $request->amount,
+            'transaction_date' => now(),
+            'stripe_charge_id' => 'simulado', // Substituir com o ID real se integrar com Stripe
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return redirect()->route('billing.index')->with('success', 'Fundos adicionados com sucesso.');
     }
 }
