@@ -3,104 +3,46 @@
 @section('title', 'Novo Template')
 
 @section('content')
-    <h1>Novo Template</h1>
-    <form action="{{ route('templates.store') }}" method="POST">
-        @csrf
-        <div>
-            <label for="title">Título:</label>
-            <input type="text" name="title" id="title" required>
-        </div>
-        <div>
-            <label for="body">Conteúdo:</label>
-            <textarea name="body" id="body" rows="10" required></textarea>
-        </div>
-        <div>
-            <label for="passaportilite">Passaportilite (opcional):</label>
-            <input type="text" name="passaportilite" id="passaportilite">
-        </div>
-        <button type="submit">Salvar Template</button>
-    </form>
+    <div x-data="editorComponent()">
+        <h1 class="mb-3">Novo Template</h1>
+        <form action="{{ route('templates.store') }}" method="POST">
+            @csrf
+            <div class="mb-3">
+                <label for="title" class="form-label fw-bold">Título:</label>
+                <input type="text" name="title" id="title" required class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="body" class="form-label fw-bold">Conteúdo:</label>
+                <textarea name="body" id="body" rows="10" required class="form-control"></textarea>
+                <div class="mt-2">
+                    <!-- Botões para inserir placeholders com Alpine.js -->
+                    <button type="button" @click="insertPlaceholder('{{ '{{nome_signatario}}' }}')" class="btn btn-secondary btn-sm">Inserir {{ '{{nome_signatario}}' }}</button>
+                    <button type="button" @click="insertPlaceholder('{{ '{{email_signatario}}' }}')" class="btn btn-secondary btn-sm">Inserir {{ '{{email_signatario}}' }}</button>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="passaportilite" class="form-label fw-bold">Passaportilite (opcional):</label>
+                <input type="text" name="passaportilite" id="passaportilite" class="form-control">
+            </div>
+            <button type="submit" class="btn btn-primary">Salvar Template</button>
+        </form>
+    </div>
 @endsection
 
 @section('scripts')
-    <script src="https://cdn.ckeditor.com/ckeditor5/35.3.0/classic/ckeditor.js"></script>
     <script>
-        ClassicEditor
-            .create( document.querySelector( '#body' ), {
-                toolbar: {
-                    items: [
-                        'heading', '|',
-                        'bold', 'italic', 'underline', 'link', '|',
-                        'bulletedList', 'numberedList', 'blockQuote', '|',
-                        'insertTable', 'mediaEmbed', '|',
-                        'undo', 'redo'
-                    ]
+        function editorComponent() {
+            return {
+                insertPlaceholder(text) {
+                    let textarea = document.getElementById('body');
+                    let start = textarea.selectionStart;
+                    let end = textarea.selectionEnd;
+                    let currentText = textarea.value;
+                    textarea.value = currentText.substring(0, start) + text + currentText.substring(end);
+                    textarea.selectionStart = textarea.selectionEnd = start + text.length;
+                    textarea.focus();
                 }
-            } )
-            .then( editor => {
-                window.editor = editor;
-                const toolbarElement = editor.ui.view.toolbar.element;
-
-                // Criação de um botão customizado para inserir placeholders via dropdown
-                const dropdownContainer = document.createElement('div');
-                dropdownContainer.style.display = 'inline-block';
-                dropdownContainer.style.position = 'relative';
-                dropdownContainer.style.marginLeft = '10px';
-
-                const dropdownButton = document.createElement('button');
-                dropdownButton.type = 'button';
-                dropdownButton.textContent = 'Inserir Placeholder';
-                dropdownButton.classList.add('ck', 'ck-button');
-                dropdownContainer.appendChild(dropdownButton);
-
-                const dropdownMenu = document.createElement('div');
-                dropdownMenu.style.display = 'none';
-                dropdownMenu.style.position = 'absolute';
-                dropdownMenu.style.top = '100%';
-                dropdownMenu.style.left = '0';
-                dropdownMenu.style.backgroundColor = '#fff';
-                dropdownMenu.style.border = '1px solid #ccc';
-                dropdownMenu.style.padding = '5px';
-                dropdownMenu.style.zIndex = '1000';
-
-                const placeholderOptions = [
-                    { label: 'Nome do Signatário', value: '{{nome_signatario}}' },
-                    { label: 'Email do Signatário', value: '{{email_signatario}}' }
-                ];
-
-                placeholderOptions.forEach(option => {
-                    const optionButton = document.createElement('button');
-                    optionButton.type = 'button';
-                    optionButton.textContent = option.label;
-                    optionButton.style.display = 'block';
-                    optionButton.style.width = '100%';
-                    optionButton.style.textAlign = 'left';
-                    optionButton.style.border = 'none';
-                    optionButton.style.background = 'none';
-                    optionButton.style.padding = '5px';
-                    optionButton.addEventListener('click', () => {
-                        editor.execute('insertText', { text: option.value });
-                        dropdownMenu.style.display = 'none';
-                    });
-                    dropdownMenu.appendChild(optionButton);
-                });
-
-                dropdownContainer.appendChild(dropdownMenu);
-
-                dropdownButton.addEventListener('click', () => {
-                    dropdownMenu.style.display = dropdownMenu.style.display === 'none' ? 'block' : 'none';
-                });
-
-                document.addEventListener('click', (e) => {
-                    if (!dropdownContainer.contains(e.target)) {
-                        dropdownMenu.style.display = 'none';
-                    }
-                });
-
-                toolbarElement.appendChild(dropdownContainer);
-            } )
-            .catch( error => {
-                console.error( error );
-            } );
+            }
+        }
     </script>
 @endsection
